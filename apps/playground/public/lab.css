@@ -57,23 +57,12 @@
 
 /* ===== Hero ===== */
 .lab-hero {
-  position: relative; overflow: hidden;
   background: var(--bg); color: var(--text-primary);
   padding: 120px 0 0; border-bottom: 1px solid var(--border);
 }
-.lab-hero::before {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background:
-    radial-gradient(ellipse 60% 50% at 50% 0%, rgba(99,102,241,0.12), transparent),
-    radial-gradient(ellipse 40% 40% at 80% 50%, rgba(34,211,238,0.05), transparent);
-}
-.lab-hero .lab-wrap { position: relative; z-index: 1; }
 .lab-hero h1 {
   font: 700 clamp(36px, 4vw, 56px)/1.08 var(--sans); letter-spacing: -0.03em;
   max-width: 18em; text-wrap: balance;
-  background: linear-gradient(135deg, var(--text-primary) 0%, var(--text-secondary) 100%);
-  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-  background-clip: text;
 }
 .lab-lede { margin: 16px 0 32px; max-width: 48em; color: var(--text-secondary); font-size: 17px; line-height: 1.65; }
 
