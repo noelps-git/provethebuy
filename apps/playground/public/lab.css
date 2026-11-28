@@ -80,13 +80,12 @@
 }
 
 /* ===== Grid ===== */
-.lab-grid { display: grid; grid-template-columns: minmax(280px, 340px) minmax(0, 1fr) minmax(320px, 420px); gap: 20px; padding-top: 28px; align-items: start; }
+.lab-grid { display: grid; grid-template-columns: minmax(280px, 340px) minmax(0, 1fr) minmax(320px, 420px); gap: 20px; padding-top: 28px; align-items: start; overflow: hidden; }
 
 /* Cards */
 .lab-col {
-  background: rgba(19,19,22,0.6); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-  border: 1px solid var(--border); border-radius: 14px;
-  padding: 22px 20px 24px; min-width: 0;
+  background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 14px;
+  padding: 22px 20px 24px; min-width: 0; overflow: hidden;
   transition: border-color 0.3s, box-shadow 0.3s;
 }
 .lab-col:hover { border-color: var(--border-hover); box-shadow: 0 0 24px rgba(99,102,241,0.04); }
