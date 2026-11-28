@@ -87,26 +87,64 @@
     </div>
     <p class="lede reveal" style="max-width:66ch">When a chargeback lands on a triangulation order, the evidence pack already has the answer.</p>
 
-    <div class="data-flow evidence reveal">
-      <div class="data-flow-field blocked">
-        <span class="data-flow-label">Recipient match</span>
-        <span class="data-flow-status">FAIL</span>
-        <span class="data-flow-detail">Shipping address does not match approving shopper</span>
+    <div class="evidence-pack glass reveal">
+      <div class="evidence-header">
+        <span class="evidence-badge">Evidence pack</span>
+        <span class="evidence-id">Order #NKE-2026-48291</span>
       </div>
-      <div class="data-flow-field allowed">
-        <span class="data-flow-label">Merchant signature</span>
-        <span class="data-flow-status">PASS</span>
-        <span class="data-flow-detail">Cart signed by nike.com, verified against published key</span>
+      <div class="evidence-checks">
+        <div class="evidence-check fail reveal reveal-delay-1">
+          <div class="evidence-icon fail">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <div class="evidence-body">
+            <div class="evidence-top">
+              <span class="evidence-name">Recipient match</span>
+              <span class="evidence-verdict fail">FAIL</span>
+            </div>
+            <p class="evidence-detail">Shipping address does not match the shopper who approved the order</p>
+          </div>
+        </div>
+        <div class="evidence-check pass reveal reveal-delay-2">
+          <div class="evidence-icon pass">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.5 3.5L13 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="evidence-body">
+            <div class="evidence-top">
+              <span class="evidence-name">Merchant signature</span>
+              <span class="evidence-verdict pass">PASS</span>
+            </div>
+            <p class="evidence-detail">Cart signed by nike.com, verified against published key</p>
+          </div>
+        </div>
+        <div class="evidence-check fail reveal reveal-delay-3">
+          <div class="evidence-icon fail">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <div class="evidence-body">
+            <div class="evidence-top">
+              <span class="evidence-name">Signed approval</span>
+              <span class="evidence-verdict fail">FAIL</span>
+            </div>
+            <p class="evidence-detail">No shopper approval found for this order</p>
+          </div>
+        </div>
+        <div class="evidence-check pass reveal reveal-delay-4">
+          <div class="evidence-icon pass">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.5 3.5L13 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="evidence-body">
+            <div class="evidence-top">
+              <span class="evidence-name">Agent identity</span>
+              <span class="evidence-verdict pass">PASS</span>
+            </div>
+            <p class="evidence-detail">Signed with Ed25519, key registered in Visa TAP directory</p>
+          </div>
+        </div>
       </div>
-      <div class="data-flow-field blocked">
-        <span class="data-flow-label">Signed approval</span>
-        <span class="data-flow-status">FAIL</span>
-        <span class="data-flow-detail">No shopper approval found for this order</span>
-      </div>
-      <div class="data-flow-field allowed">
-        <span class="data-flow-label">Agent identity</span>
-        <span class="data-flow-status">PASS</span>
-        <span class="data-flow-detail">Signed with Ed25519, key in Visa TAP directory</span>
+      <div class="evidence-footer">
+        <span class="evidence-ts">Recorded 2026-11-28T14:32:07Z</span>
+        <span class="evidence-hash">SHA-256: 7f3a…c891</span>
       </div>
     </div>
   </div>

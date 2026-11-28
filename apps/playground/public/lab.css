@@ -23,7 +23,7 @@
 .lab-wrap { max-width: 1320px; margin: 0 auto; padding: 0 24px; }
 
 /* Hero */
-.lab-hero { background: var(--paper); color: var(--on-ink); padding: 44px 0 0; border-bottom: 1px solid var(--rule); }
+.lab-hero { background: var(--paper); color: var(--on-ink); padding: 100px 0 0; border-bottom: 1px solid var(--rule); }
 .lab-hero h1 { font: 500 clamp(32px, 3.6vw, 48px)/1.08 var(--serif); max-width: 20em; text-wrap: balance; }
 .lab-lede { margin: 14px 0 26px; max-width: 46em; color: var(--on-ink-2); font-size: 17px; }
 .lab-tabs { display: flex; gap: 4px; }
@@ -231,7 +231,7 @@
   .lab-gets, .lab-sent, .lab-setup { grid-column: auto; grid-row: auto; }
   .lab-gets { order: 2; } .lab-sent { order: 3; } .lab-setup { order: 1; }
   .lab-compare { grid-template-columns: 1fr; }
-  .lab-hero { padding-top: 28px; }
+  .lab-hero { padding-top: 80px; }
   .lab-wrap { padding: 0 14px; }
   .lab-send { position: sticky; bottom: 10px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5); }
 }
