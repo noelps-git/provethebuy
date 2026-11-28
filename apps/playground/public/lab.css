@@ -47,7 +47,7 @@
 .lab-top .lab-logo { color: var(--text-primary); font-weight: 600; margin: 0; }
 
 /* ===== Base ===== */
-.lab { color: var(--text-primary); font: 15px/1.55 var(--sans); }
+.lab { color: var(--text-primary); font: 15px/1.55 var(--sans); background: var(--bg); }
 .lab *, .lab *::before, .lab *::after { box-sizing: border-box; }
 .lab h1, .lab h2, .lab h3 { margin: 0; font-family: var(--sans); letter-spacing: -0.02em; }
 .lab code, .lab pre { font-family: var(--mono); }
