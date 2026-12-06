@@ -3,6 +3,7 @@
 // @provethebuy/verify code. Keys here are demo keys made for the playground only.
 import { ProveTheBuy, KeyDirectory, MemoryReplayStore, EvidenceLedger, buildEvidencePack, KNOWN_DIRECTORIES, formatMoney, orderHash } from "@provethebuy/verify";
 import { createAgent, generateKey, checkoutRequest, buildVerifiableIntent, buildAafPresentation } from "@provethebuy/verify/testing";
+import { posthog } from "./posthog.mjs";
 
 // ------------------------------------------------------------------ the demo world
 
@@ -532,6 +533,14 @@ const EVENT_NAMES = new Set(["run", "attack", "dispute_view", "copy_code", "copy
 export async function track(name, props = {}) {
   if (!EVENT_NAMES.has(name)) return;
   COUNTS.set(name, (COUNTS.get(name) ?? 0) + 1);
+  const properties = {
+    ...(Object.hasOwn(STORES, props.store) ? { store: props.store } : {}),
+    ...(AGENTS.some((agent) => agent.id === props.agent) ? { agent: props.agent } : {}),
+    ...(ATTACKS.some((attack) => attack.id === props.attack) ? { attack: props.attack } : {}),
+    ...(["allow", "step_up", "block", "not_agent"].includes(props.decision) ? { decision: props.decision } : {}),
+    ...(["express", "curl", "install"].includes(props.tab) ? { tab: props.tab } : {}),
+  };
+  posthog?.capture({ event: `playground_${name}`, properties });
   console.log(JSON.stringify({ kind: "playground_event", name, props, at: new Date().toISOString() }));
   await upstash(["HINCRBY", "pg:events", name, 1]);
 }
