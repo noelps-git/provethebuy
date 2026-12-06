@@ -21,6 +21,7 @@ function track(name, props = {}) {
     if (!navigator.sendBeacon?.("/api/lab/event", new Blob([data], { type: "application/json" })))
       fetch("/api/lab/event", { method: "POST", body: data, headers: { "content-type": "application/json" }, keepalive: true });
   } catch {}
+  try { window.posthog?.capture(name, props); } catch {}
 }
 
 function toast(msg) {
