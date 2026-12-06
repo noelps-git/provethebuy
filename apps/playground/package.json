@@ -8,8 +8,9 @@
     "start": "node server.mjs"
   },
   "dependencies": {
-    "@provethebuy/verify": "0.1.0",
     "@provethebuy/cli": "0.1.0",
+    "@provethebuy/verify": "0.1.0",
+    "posthog-node": "~6.0",
     "yaml": "^2.9.1"
   }
 }

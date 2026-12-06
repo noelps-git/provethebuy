@@ -7,6 +7,7 @@ import YAML from "yaml";
 import { EvidenceLedger, MemoryReplayStore, buildEvidencePack, agentSummaries, resolvePolicy, formatMoney } from "@provethebuy/verify";
 import { analyse, shareLine } from "@provethebuy/cli/traffic";
 import { labRoute } from "./lab.mjs";
+import { posthog, posthogLog } from "./posthog.mjs";
 import { SCENARIOS, buildScenario, makeVerifier, simulateDay, openDisputes, directories, AGENTS, MERCHANT_ID, ORIGIN } from "./demo.mjs";
 
 const PORT = Number(process.env.PORT ?? 4319);
@@ -146,6 +147,10 @@ async function boot() {
     { id: "conf_pg_declined", status: "declined", agent: agentName(recs[1]?.agent?.keyid), amount_display: formatMoney(recs[1]?.order?.amount ?? 8900, "usd"), items: ["Pour-over kettle"], order_hash: recs[1]?.order?.order_hash ?? "oh_2", decided_at: new Date(Date.now() - 86400e3).toISOString(), expires_at: new Date(Date.now() + 86400e3).toISOString() },
     { id: "conf_pg_pending", status: "pending", agent: agentName(recs[2]?.agent?.keyid), amount_display: formatMoney(recs[2]?.order?.amount ?? 4999, "usd"), items: ["Single-origin Ethiopia, 250 g"], order_hash: recs[2]?.order?.order_hash ?? "oh_3", decided_at: null, expires_at: new Date(Date.now() + 86400e3).toISOString() },
   ];
+  posthogLog?.info("playground_boot_completed", {
+    simulated_request_count: state.ledger.size,
+    open_dispute_count: state.disputeState.size,
+  });
 }
 
 const agentName = (keyid) => Object.values(AGENTS).find((a) => a.kid === keyid)?.label ?? keyid;
@@ -327,6 +332,17 @@ async function route(req, res) {
     try { context = request.body ? JSON.parse(request.body) : undefined; } catch { context = undefined; }
     const rec = state.ledger.record(result, { request, context, paymentIntent: result.decision === "allow" && context?.order ? "pi_pg_" + Date.now().toString(36) : undefined });
     if (result.decision === "allow" && request.headers["signature"]) state.lastValid = request;
+    const verificationAttributes = {
+      decision: result.decision,
+      enforced: result.enforced,
+      has_agent_signature: Boolean(request.headers.signature),
+      has_order: Boolean(context?.order),
+    };
+    posthog?.capture({
+      event: "verification_completed",
+      properties: verificationAttributes,
+    });
+    posthogLog?.info("playground_verification_completed", verificationAttributes);
     return json(res, 200, { result: { ...result, agentKeyJwk: undefined }, record_id: rec.record_id, agent_name: result.agent ? agentName(result.agent.keyid) : null });
   }
   if (m === "GET" && p === "/api/report") return json(res, 200, report());
@@ -344,7 +360,12 @@ async function route(req, res) {
   if (m === "POST" && p === "/api/policy/dry-run") {
     const { yaml } = JSON.parse(await body(req));
     try {
-      return json(res, 200, await dryRun(yaml));
+      const result = await dryRun(yaml);
+      posthog?.capture({
+        event: "policy_dry_run_completed",
+        properties: { policy_version: result.policy_version, records_checked: result.checked, decisions_changed: result.changed },
+      });
+      return json(res, 200, result);
     } catch (e) {
       throw httpError(400, `Policy is not valid: ${e.message}`);
     }
@@ -357,6 +378,10 @@ async function route(req, res) {
     } catch (e) {
       throw httpError(400, `Policy is not valid: ${e.message}`);
     }
+    posthog?.capture({
+      event: "policy_updated",
+      properties: { policy_version: state.policy.version, mode: state.policy.mode },
+    });
     return json(res, 200, { version: state.policy.version, mode: state.policy.mode });
   }
   if (m === "GET" && p === "/api/disputes") return json(res, 200, disputes());
@@ -371,6 +396,7 @@ async function route(req, res) {
     }
     const rec = state.ledger.recordDispute({ dispute_id: d.dispute_id, payment_intent: d.payment_intent, verification_record_id: d.verification_record_id, agent_keyid: d.agent_keyid, status, reason_code: d.reason_code, amount: d.amount, currency: d.currency });
     state.disputeState.set(d.dispute_id, { ...rec, received_at: d.received_at });
+    posthog?.capture({ event: "dispute_status_updated", properties: { status } });
     return json(res, 200, { status });
   }
   if (m === "GET" && p === "/api/agents") return json(res, 200, report().agents);
@@ -427,6 +453,10 @@ async function route(req, res) {
   if (m === "POST" && p === "/api/traffic-check") {
     const text = await body(req);
     const r = analyse(text.split("\n"));
+    posthog?.capture({
+      event: "traffic_log_analyzed",
+      properties: { total_requests: r.totalRequests, agent_requests: r.agentRequests, signed_requests: r.signedRequests },
+    });
     return json(res, 200, { ...r, share: shareLine(r) });
   }
   if (m === "GET" && p === "/api/sample-log") {
@@ -436,6 +466,7 @@ async function route(req, res) {
   }
   if (m === "POST" && p === "/api/reset") {
     await boot();
+    posthog?.capture({ event: "demo_data_reset", properties: {} });
     return json(res, 200, { ok: true });
   }
   if (m === "GET" && p === "/api/plans") {
@@ -444,6 +475,7 @@ async function route(req, res) {
   if (m === "POST" && (mm = p.match(/^\/api\/checkout\/(indie|pro|scale)$/))) {
     const plan = PLANS.find((x) => x.id === mm[1]);
     if (!plan) throw httpError(404, "Unknown plan.");
+    posthog?.capture({ event: "checkout_started", properties: { plan_id: plan.id } });
     return json(res, 200, { checkout_url: plan.checkout_url });
   }
   throw httpError(404, "Unknown API route.");
@@ -454,9 +486,21 @@ export { boot, route };
 // Only start the HTTP server when run directly (not imported by Vercel handler)
 if (process.argv[1] && new URL(import.meta.url).pathname === process.argv[1].replace(/\\/g, "/")) {
   await boot();
-  createServer((req, res) => {
-    route(req, res).catch((e) => json(res, e.status ?? 500, { error: e.message }));
-  }).listen(PORT, HOST, () => {
+  const server = createServer((req, res) => {
+    route(req, res).catch((e) => {
+      posthog?.captureException(e);
+      json(res, e.status ?? 500, { error: e.message });
+    });
+  });
+  const shutdown = () => {
+    server.close(() => {
+      if (!posthog) return process.exit(0);
+      posthog.shutdown(3000).catch(() => {}).finally(() => process.exit(0));
+    });
+  };
+  process.once("SIGINT", shutdown);
+  process.once("SIGTERM", shutdown);
+  server.listen(PORT, HOST, () => {
     const line = "─".repeat(52);
     console.log(`\n  ${line}\n  ProveTheBuy playground is running\n\n  Open  http://localhost:${PORT}\n\n  ${state.ledger.size} simulated requests loaded for ${MERCHANT_ID}.\n  Everything runs on your machine. Press Ctrl+C to stop.\n  ${line}\n`);
   });
